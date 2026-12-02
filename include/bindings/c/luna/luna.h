@@ -17,6 +17,8 @@ extern "C"
 #include <luna/lunaDrawing.h>
 #include <luna/lunaImage.h>
 #include <luna/lunaInstance.h>
+#include <luna/lunaShaderCompiler.h>
+#include <luna/lunaSynchronization.h>
 #include <luna/lunaTypes.h>
 #include <stddef.h>
 #include <stdint.h>

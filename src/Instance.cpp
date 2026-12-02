@@ -271,6 +271,11 @@ VkResult lunaCreateInstance(const LunaInstanceCreationInfo *creationInfo)
     assert(creationInfo);
     luna::apiVersion = creationInfo->apiVersion == 0 ? VK_API_VERSION_1_0 : creationInfo->apiVersion;
 
+    if (!glslang::InitializeProcess())
+    {
+        return VK_ERROR_UNKNOWN;
+    }
+
     CHECK_RESULT_RETURN(lunaInitializeVolk());
 
     std::vector<const char *> enabledLayers(creationInfo->layerNames,
@@ -312,6 +317,8 @@ VkResult lunaCreateInstance(const LunaInstanceCreationInfo *creationInfo)
 }
 VkResult lunaDestroyInstance()
 {
+    glslang::FinalizeProcess();
+
     for (luna::Device &device: luna::devices)
     {
         if (static_cast<VkPhysicalDevice>(device) == VK_NULL_HANDLE || device.isDestroyed())

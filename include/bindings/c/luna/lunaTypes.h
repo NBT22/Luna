@@ -40,6 +40,31 @@ LUNA_DEFINE_HANDLE(LunaCommandBuffer);
 LUNA_DEFINE_HANDLE(LunaSlangSession);
 LUNA_DEFINE_HANDLE(LunaSemaphore);
 LUNA_DEFINE_HANDLE(LunaFence);
+LUNA_DEFINE_HANDLE(LunaShaderCompiler);
+
+typedef bool (*LunaGlslIncludeCallback)(const char *requestedFile,
+                                        const char *requestingFile,
+                                        size_t includeDepth,
+                                        size_t *fileSize,
+                                        char *code);
+
+typedef enum
+{
+    LUNA_SHADER_TYPE_VERTEX,
+    LUNA_SHADER_TYPE_TESSELLATION_CONTROL,
+    LUNA_SHADER_TYPE_TESSELLATION_EVALUATION,
+    LUNA_SHADER_TYPE_GEOMETRY,
+    LUNA_SHADER_TYPE_FRAGMENT,
+    LUNA_SHADER_TYPE_COMPUTE,
+    LUNA_SHADER_TYPE_RAYGEN,
+    LUNA_SHADER_TYPE_INTERSECTION,
+    LUNA_SHADER_TYPE_ANY_HIT,
+    LUNA_SHADER_TYPE_CLOSEST_HIT,
+    LUNA_SHADER_TYPE_MISS,
+    LUNA_SHADER_TYPE_CALLABLE,
+    LUNA_SHADER_TYPE_TASK,
+    LUNA_SHADER_TYPE_MESH,
+} LunaShaderType;
 
 typedef struct
 {
@@ -746,6 +771,28 @@ typedef struct
         uint32_t waitSemaphoreCount;
         const LunaSemaphore *waitSemaphores;
 } LunaPresentInfo;
+
+typedef struct
+{
+        LunaGlslIncludeCallback systemIncludeCallback;
+        LunaGlslIncludeCallback localIncludeCallback;
+        bool generateDebugInfo;
+        bool stripDebugInfo;
+        bool generateNonSemanticDebugInfo;
+        bool optimize;
+        bool validate;
+} LunaShaderCompilerCreationInfo;
+
+typedef struct
+{
+        const char *fileName;
+        const char *code;
+        LunaShaderType type;
+        const char *preamble;
+
+        LunaSpirvShaderModuleCreationInfo *shaderModuleCreationInfo;
+        const char **log;
+} LunaShaderSource;
 
 #ifdef __cplusplus
 // NOLINTEND(*-macro-usage, *-enum-size, *-use-using, *-use-enum-class)

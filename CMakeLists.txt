@@ -41,16 +41,17 @@ add_library(Luna STATIC
         src/Instance.cpp
         src/Luna.cpp
         src/RenderPass.cpp
-        src/ShaderModule.cpp
         src/Semaphore.cpp
+        src/ShaderCompiler.cpp
+        src/ShaderModule.cpp
 
         include/internal/helpers/Handle.hpp
         include/internal/helpers/Pipeline.hpp
         include/internal/helpers/Features.hpp
-        include/internal/ComputePipeline.hpp
         include/internal/Buffer.hpp
         include/internal/CommandBuffer.hpp
         include/internal/CommandPool.hpp
+        include/internal/ComputePipeline.hpp
         include/internal/DescriptorSetLayout.hpp
         include/internal/Device.hpp
         include/internal/Fence.hpp
@@ -60,6 +61,7 @@ add_library(Luna STATIC
         include/internal/Luna.hpp
         include/internal/RenderPass.hpp
         include/internal/Semaphore.hpp
+        include/internal/ShaderCompiler.hpp
         include/internal/ShaderModule.hpp
         include/internal/SlangSession.hpp
 
@@ -70,6 +72,7 @@ add_library(Luna STATIC
         include/bindings/c/luna/lunaDrawing.h
         include/bindings/c/luna/lunaImage.h
         include/bindings/c/luna/lunaInstance.h
+        include/bindings/c/luna/lunaShaderCompiler.h
         include/bindings/c/luna/lunaSynchronization.h
         include/bindings/c/luna/lunaTypes.h
 )
@@ -77,10 +80,10 @@ target_precompile_headers(Luna PRIVATE
         include/internal/helpers/Handle.hpp
         include/internal/helpers/Pipeline.hpp
         include/internal/helpers/Features.hpp
-        include/internal/ComputePipeline.hpp
         include/internal/Buffer.hpp
         include/internal/CommandBuffer.hpp
         include/internal/CommandPool.hpp
+        include/internal/ComputePipeline.hpp
         include/internal/DescriptorSetLayout.hpp
         include/internal/Device.hpp
         include/internal/Fence.hpp
@@ -90,6 +93,7 @@ target_precompile_headers(Luna PRIVATE
         include/internal/Luna.hpp
         include/internal/RenderPass.hpp
         include/internal/Semaphore.hpp
+        include/internal/ShaderCompiler.hpp
         include/internal/ShaderModule.hpp
         include/internal/SlangSession.hpp
 )

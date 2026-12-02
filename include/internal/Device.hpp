@@ -241,7 +241,9 @@ inline bool Device::checkUsability_(const VkPhysicalDevice device, const VkSurfa
                                                             availableExtensions.data()));
     for (uint32_t j = 0; j < extensionCount; j++)
     {
-        if (std::strcmp(availableExtensions.at(j).extensionName, VK_KHR_SWAPCHAIN_EXTENSION_NAME) == 0)
+        if (std::strncmp(availableExtensions.at(j).extensionName,
+                         VK_KHR_SWAPCHAIN_EXTENSION_NAME,
+                         VK_MAX_EXTENSION_NAME_SIZE) == 0)
         {
             return true;
         }
