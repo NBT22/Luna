@@ -26,9 +26,9 @@ bool lunaCompileShader(LunaShaderCompiler shaderCompiler, const LunaShaderSource
  * @return True if all files were compiled successfully, or false otherwise.
  */
 bool lunaCompileShaders(LunaShaderCompiler shaderCompiler,
-                               uint32_t shaderSourceCount,
-                               const LunaShaderSource *shaders,
-                               int maxThreads);
+                        uint32_t shaderSourceCount,
+                        const LunaShaderSource *shaders,
+                        int maxThreads);
 
 #ifdef __cplusplus
 }

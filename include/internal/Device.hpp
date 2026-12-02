@@ -64,6 +64,7 @@ class Device
                              LunaImage *image);
         VkResult createSemaphore(const LunaSemaphoreCreationInfo &creationInfo, LunaSemaphore *semaphore);
 
+        void destroyShaderModule(const LunaShaderModule &shaderModule);
         void destroySampler(const LunaSampler &sampler);
         // TODO: Some form of scheduling so that this doesn't destroy images which are currently in use
         void destroyImage(const LunaImage &image);

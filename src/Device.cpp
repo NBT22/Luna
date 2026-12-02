@@ -508,6 +508,16 @@ VkResult Device::createSemaphore(const LunaSemaphoreCreationInfo &creationInfo, 
     return VK_SUCCESS;
 }
 
+void Device::destroyShaderModule(const LunaShaderModule &shaderModule)
+{
+    if (shaderModule == LUNA_NULL_HANDLE)
+    {
+        return;
+    }
+    ShaderModule &shaderModuleObject = *helpers::fromHandle<ShaderModule>(shaderModule);
+    shaderModuleObject.destroy(logicalDevice_);
+    std::erase(shaderModules_, shaderModuleObject);
+}
 void Device::destroySampler(const LunaSampler &sampler)
 {
     if (sampler == LUNA_NULL_HANDLE)
@@ -681,15 +691,4 @@ bool lunaGetEnabledDeviceFeatures(const LunaDevice device, VkPhysicalDeviceFeatu
     assert(features != nullptr);
 
     return luna::helpers::fromHandle<luna::Device>(device)->getEnabledFeatures(*features);
-}
-
-VkResult lunaCreateShaderModule(const LunaDevice device,
-                                const LunaShaderModuleCreationInfo *creationInfo,
-                                LunaShaderModule *shaderModule)
-{
-    assert(device != LUNA_NULL_HANDLE);
-    assert(creationInfo);
-    CHECK_RESULT_RETURN(luna::helpers::fromHandle<luna::Device>(device)->createShaderModule(*creationInfo,
-                                                                                            shaderModule));
-    return VK_SUCCESS;
 }

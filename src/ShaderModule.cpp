@@ -3,6 +3,7 @@
 //
 
 #include <cassert>
+#include <luna/luna.h>
 #include <luna/lunaTypes.h>
 #include <volk.h>
 #include <vulkan/vulkan_core.h>
@@ -157,3 +158,20 @@ void ShaderModule::destroy(const VkDevice device)
     module_ = VK_NULL_HANDLE;
 }
 } // namespace luna
+
+VkResult lunaCreateShaderModule(const LunaDevice device,
+                                const LunaShaderModuleCreationInfo *creationInfo,
+                                LunaShaderModule *shaderModule)
+{
+    assert(device != LUNA_NULL_HANDLE);
+    assert(creationInfo);
+    CHECK_RESULT_RETURN(luna::helpers::fromHandle<luna::Device>(device)->createShaderModule(*creationInfo,
+                                                                                            shaderModule));
+    return VK_SUCCESS;
+}
+
+void lunaDestroyShaderModule(const LunaDevice device, const LunaShaderModule shaderModule)
+{
+    assert(device != LUNA_NULL_HANDLE);
+    luna::helpers::fromHandle<luna::Device>(device)->destroyShaderModule(shaderModule);
+}

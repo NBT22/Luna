@@ -71,7 +71,7 @@ void lunaWriteDescriptorSets(LunaDevice device,
 
 /**
  * @brief Create a new shader module.
- * @param device
+ * @param device The device to use when creating the shader module
  * @param[in] creationInfo A pointer to the @c LunaShaderModuleCreationInfo structure containing information about how to create the shader module.
  * @param[out] shaderModule A pointer to the @c LunaShaderModule handle in which the resulting shader module will be returned.
  * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCreateShaderModule.html
@@ -80,7 +80,13 @@ VkResult lunaCreateShaderModule(LunaDevice device,
                                 const LunaShaderModuleCreationInfo *creationInfo,
                                 LunaShaderModule *shaderModule);
 
-// TODO (0.3.0): Add lunaDestroyShaderModule
+/**
+ * @brief Destroy a shader module.
+ * @param device The device with which the shader module was created
+ * @param shaderModule The shader module to destroy
+ * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkDestroyShaderModule.html
+ */
+void lunaDestroyShaderModule(LunaDevice device, LunaShaderModule shaderModule);
 
 /**
  * @brief Create a new graphics pipeline.
