@@ -15,7 +15,6 @@ class RenderPass;
 struct RenderPassSubpassIndex;
 class DescriptorSetLayout;
 struct DescriptorSetIndex;
-class ShaderModule;
 class GraphicsPipeline;
 class ComputePipeline;
 class BufferRegion;
@@ -24,6 +23,7 @@ class CommandPool;
 class CommandBuffer;
 class Semaphore;
 class ShaderCompiler;
+class Shader;
 
 LUNA_DEFINE_HANDLE(HandleType);
 static_assert(std::is_trivially_copyable_v<HandleType>);
@@ -34,7 +34,6 @@ template<typename T> concept HandleData = std::same_as<T, Device> ||
                                           std::same_as<T, VkDescriptorPool> ||
                                           std::same_as<T, DescriptorSetLayout> ||
                                           std::same_as<T, DescriptorSetIndex> ||
-                                          std::same_as<T, ShaderModule> ||
                                           std::same_as<T, GraphicsPipeline> ||
                                           std::same_as<T, ComputePipeline> ||
                                           std::same_as<T, BufferRegion> ||
@@ -44,7 +43,8 @@ template<typename T> concept HandleData = std::same_as<T, Device> ||
                                           std::same_as<T, CommandBuffer> ||
                                           std::same_as<T, VkCommandBuffer> ||
                                           std::same_as<T, Semaphore> ||
-                                          std::same_as<T, ShaderCompiler>;
+                                          std::same_as<T, ShaderCompiler> ||
+                                          std::same_as<T, Shader>;
 } // namespace luna
 namespace luna::helpers
 {

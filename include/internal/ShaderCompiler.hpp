@@ -41,15 +41,12 @@ class ShaderCompiler
     public:
         explicit ShaderCompiler(const LunaShaderCompilerCreationInfo &creationInfo);
 
-        bool compile(const LunaShaderSource &shaderSource);
+        [[nodiscard]] bool compile(const LunaShaderGlslSource &shaderSource,
+                                   const char *applicationPreamble,
+                                   std::vector<uint32_t> &spirv,
+                                   std::string &log);
 
     private:
-        struct CompileResult
-        {
-            std::string log;
-            std::vector<uint32_t> spriv;
-        };
-
         GlslIncluder includer_;
 
         bool generateDebugInfo_;
@@ -57,8 +54,5 @@ class ShaderCompiler
         bool generateNonSemanticDebugInfo_;
         bool optimize_;
         bool validate_;
-
-        std::mutex compileResultsMutex_;
-        std::list<CompileResult> compileResults_;
 };
 } // namespace luna

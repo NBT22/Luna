@@ -7,7 +7,7 @@
 #include <glslang/MachineIndependent/Versions.h>
 #include <glslang/Public/ResourceLimits.h>
 #include <glslang/Public/ShaderLang.h>
-#include <luna/lunaShaderCompiler.h>
+#include <luna/lunaShader.h>
 #include <SPIRV/GlslangToSpv.h>
 #include <thread>
 #include <vector>
@@ -106,14 +106,15 @@ glslang::TShader::Includer::IncludeResult *ShaderCompiler::GlslIncluder::include
     {
         return nullptr;
     }
-    const std::scoped_lock lock{mutex_};
-    std::string &sourceString = headerSources_.emplace_back();
-    sourceString.resize(bufferSize);
-    if (!systemCallback_(requestedFile, requestingFile, includeDepth, &bufferSize, sourceString.data()))
+    std::string tempSourceCode;
+    tempSourceCode.resize(bufferSize);
+    if (!systemCallback_(requestedFile, requestingFile, includeDepth, &bufferSize, tempSourceCode.data()))
     {
         return nullptr;
     }
-    includeResults_.emplace_back(requestedFile, sourceString.c_str(), sourceString.length(), &sourceString);
+    const std::scoped_lock lock{mutex_};
+    std::string &sourceCode = headerSources_.emplace_back(tempSourceCode.c_str());
+    includeResults_.emplace_back(requestedFile, sourceCode.c_str(), sourceCode.length(), &sourceCode);
     return &includeResults_.back();
 }
 
@@ -130,14 +131,15 @@ glslang::TShader::Includer::IncludeResult *ShaderCompiler::GlslIncluder::include
     {
         return nullptr;
     }
-    const std::scoped_lock lock{mutex_};
-    std::string &sourceString = headerSources_.emplace_back();
-    sourceString.resize(bufferSize);
-    if (!localCallback_(requestedFile, requestingFile, includeDepth, &bufferSize, sourceString.data()))
+    std::string tempSourceCode;
+    tempSourceCode.resize(bufferSize);
+    if (!localCallback_(requestedFile, requestingFile, includeDepth, &bufferSize, tempSourceCode.data()))
     {
         return nullptr;
     }
-    includeResults_.emplace_back(requestedFile, sourceString.c_str(), sourceString.length(), &sourceString);
+    const std::scoped_lock lock{mutex_};
+    std::string &sourceCode = headerSources_.emplace_back(tempSourceCode.c_str());
+    includeResults_.emplace_back(requestedFile, sourceCode.c_str(), sourceCode.length(), &sourceCode);
     return &includeResults_.back();
 }
 
@@ -167,11 +169,13 @@ ShaderCompiler::ShaderCompiler(const LunaShaderCompilerCreationInfo &creationInf
     validate_(creationInfo.validate)
 {}
 
-bool ShaderCompiler::compile(const LunaShaderSource &shaderSource)
+bool ShaderCompiler::compile(const LunaShaderGlslSource &shaderSource,
+                             const char *applicationPreamble,
+                             std::vector<uint32_t> &spirv,
+                             std::string &log)
 {
     assert(shaderSource.fileName != nullptr);
     assert(shaderSource.code != nullptr);
-    assert(shaderSource.shaderModuleCreationInfo != nullptr);
 
     const EShLanguage shaderStage = helpers::shaderTypeToEShLanguage(shaderSource.type);
     glslang::TShader shader(shaderStage);
@@ -185,20 +189,14 @@ bool ShaderCompiler::compile(const LunaShaderSource &shaderSource)
     const std::string preamble = "#extension GL_GOOGLE_include_directive : require\n#define " +
                                  helpers::shaderTypeToString(shaderSource.type) +
                                  "\n" +
-                                 (shaderSource.preamble == nullptr ? "" : shaderSource.preamble);
+                                 (applicationPreamble == nullptr ? "" : applicationPreamble);
     shader.setPreamble(preamble.c_str());
 
     static constexpr EShMessages MESSAGES = static_cast<EShMessages>(EShMsgSpvRules | EShMsgVulkanRules);
     static constexpr int DEFAULT_GLSL_VERSION = 460;
     if (!shader.parse(GetDefaultResources(), DEFAULT_GLSL_VERSION, ECoreProfile, false, false, MESSAGES, includer_))
     {
-        const std::scoped_lock lock{compileResultsMutex_};
-        const CompileResult &compileResult = compileResults_.emplace_back(std::string{"GLSL Parsing Failed:\n"} +
-                                                                          shader.getInfoLog());
-        if (shaderSource.log != nullptr)
-        {
-            *shaderSource.log = compileResult.log.c_str();
-        }
+        log = std::string{"GLSL Parsing Failed:\n"} + shader.getInfoLog();
         return false;
     }
 
@@ -207,13 +205,7 @@ bool ShaderCompiler::compile(const LunaShaderSource &shaderSource)
 
     if (!program.link(MESSAGES))
     {
-        const std::scoped_lock lock{compileResultsMutex_};
-        const CompileResult &compileResult = compileResults_.emplace_back(std::string{"GLSL Linking Failed:\n"} +
-                                                                          shader.getInfoLog());
-        if (shaderSource.log != nullptr)
-        {
-            *shaderSource.log = compileResult.log.c_str();
-        }
+        log = std::string{"GLSL Linking Failed:\n"} + shader.getInfoLog();
         return false;
     }
 
@@ -226,14 +218,7 @@ bool ShaderCompiler::compile(const LunaShaderSource &shaderSource)
         .emitNonSemanticShaderDebugInfo = generateNonSemanticDebugInfo_,
         .emitNonSemanticShaderDebugSource = generateNonSemanticDebugInfo_,
     };
-
-    std::vector<uint32_t> outputSpirv;
-    glslang::GlslangToSpv(*program.getIntermediate(shaderStage), outputSpirv, &options);
-
-    const std::scoped_lock lock{compileResultsMutex_};
-    const CompileResult &compileResult = compileResults_.emplace_back("", outputSpirv);
-    shaderSource.shaderModuleCreationInfo->size = compileResult.spriv.size() * sizeof(uint32_t);
-    shaderSource.shaderModuleCreationInfo->spirv = compileResult.spriv.data();
+    glslang::GlslangToSpv(*program.getIntermediate(shaderStage), spirv, &options);
 
     return true;
 }
@@ -245,62 +230,4 @@ void lunaCreateShaderCompiler(const LunaShaderCompilerCreationInfo *creationInfo
     assert(shaderCompiler != nullptr);
 
     *shaderCompiler = luna::helpers::toHandle(shaderCompilers.emplace_back(*creationInfo));
-}
-
-bool lunaCompileShader(const LunaShaderCompiler shaderCompiler, const LunaShaderSource *shader)
-{
-    assert(shaderCompiler != LUNA_NULL_HANDLE);
-    assert(shader != nullptr);
-
-    luna::ShaderCompiler &shaderCompilerHandle = *luna::helpers::fromHandle<luna::ShaderCompiler>(shaderCompiler);
-    return shaderCompilerHandle.compile(*shader);
-}
-
-bool lunaCompileShaders(const LunaShaderCompiler shaderCompiler,
-                        const uint32_t shaderSourceCount,
-                        const LunaShaderSource *shaders,
-                        const int maxThreads)
-{
-    assert(shaderCompiler != LUNA_NULL_HANDLE);
-    assert(shaders != nullptr);
-
-    if (shaderSourceCount == 0)
-    {
-        return true;
-    }
-
-    uint32_t threadCount = shaderSourceCount;
-    if (maxThreads > 0)
-    {
-        threadCount = std::min(threadCount, static_cast<uint32_t>(maxThreads));
-    } else if (maxThreads < 0)
-    {
-        const int availableThreads = static_cast<int>(std::thread::hardware_concurrency()) + maxThreads;
-        threadCount = std::min(threadCount, static_cast<uint32_t>(std::max(availableThreads, 1)));
-    }
-
-    luna::ShaderCompiler &shaderCompilerHandle = *luna::helpers::fromHandle<luna::ShaderCompiler>(shaderCompiler);
-    std::atomic<uint32_t> nextShaderIndex{0};
-    std::atomic<bool> allSucceeded{true};
-    const auto worker = [&]() -> void {
-        for (uint32_t i = nextShaderIndex++; i < shaderSourceCount; i = nextShaderIndex++)
-        {
-            if (!shaderCompilerHandle.compile(shaders[i]))
-            {
-                allSucceeded = false;
-            }
-        }
-    };
-
-    {
-        std::vector<std::jthread> threads;
-        threads.reserve(threadCount);
-        for (uint32_t i = 0; i < threadCount; i++)
-        {
-            threads.emplace_back(worker);
-        }
-        // Scope is used so that we wait on the threads automatically here
-    }
-
-    return allSucceeded;
 }

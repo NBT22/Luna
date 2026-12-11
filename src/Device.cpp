@@ -65,7 +65,7 @@ Device::Device(const LunaDeviceCreationInfo &creationInfo)
                                                                 extensionProperties.data()));
 
         bool extensionsSupported = true;
-        for (std::string extension: extensions)
+        for (const std::string_view extension: extensions)
         {
             bool found = false;
             for (const VkExtensionProperties &extensionProperty: extensionProperties)
@@ -156,11 +156,11 @@ Device::Device(const LunaDeviceCreationInfo &creationInfo)
     }
 
     vku::RemoveFromPnext(enabledFeatures_, VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES_KHR);
-    const VkPhysicalDeviceSynchronization2FeaturesKHR synchronization2Features = {
+    static constexpr VkPhysicalDeviceSynchronization2FeaturesKHR SYNCHRONIZATION2_FEATURES = {
         .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES_KHR,
         .synchronization2 = VK_TRUE,
     };
-    vku::AddToPnext(enabledFeatures_, synchronization2Features);
+    vku::AddToPnext(enabledFeatures_, SYNCHRONIZATION2_FEATURES);
 
     const VkDeviceCreateInfo createInfo = {
         .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
@@ -273,11 +273,11 @@ void Device::destroy()
 
     bufferPools_.clear();
 
-    for (ShaderModule &shaderModule: shaderModules_)
+    for (Shader &shader: shaders_)
     {
-        shaderModule.destroy(logicalDevice_);
+        shader.destroy(logicalDevice_);
     }
-    shaderModules_.clear();
+    shaders_.clear();
 
     for (CommandPool &commandPool: commandPools_)
     {
@@ -307,12 +307,32 @@ VkResult Device::createCommandPool(const LunaCommandPoolCreationInfo &creationIn
     return VK_SUCCESS;
 }
 
-VkResult Device::createShaderModule(const LunaShaderModuleCreationInfo &creationInfo, LunaShaderModule *shaderModule)
+VkResult Device::createShader(const LunaShaderSpirvCreationInfo &creationInfo, LunaShader *shader)
 {
-    TRY_CATCH_RESULT(shaderModules_.emplace_back(logicalDevice_, creationInfo));
-    if (shaderModule != nullptr)
+    TRY_CATCH_RESULT(shaders_.emplace_back(logicalDevice_, creationInfo));
+    if (shader != nullptr)
     {
-        *shaderModule = helpers::toHandle(&shaderModules_.back());
+        *shader = helpers::toHandle(&shaders_.back());
+    }
+    return VK_SUCCESS;
+}
+VkResult Device::createShader(const LunaShaderGlslSource &source, LunaShader *shader)
+{
+    TRY_CATCH_RESULT(shaders_.emplace_back(source));
+    if (shader != nullptr)
+    {
+        *shader = helpers::toHandle(&shaders_.back());
+    }
+    return VK_SUCCESS;
+}
+VkResult Device::createShader(const LunaShaderGlslSource &source,
+                              const LunaShaderGlslCompileInfo &compileInfo,
+                              LunaShader *shader)
+{
+    TRY_CATCH_RESULT(shaders_.emplace_back(logicalDevice_, source, compileInfo));
+    if (shader != nullptr)
+    {
+        *shader = helpers::toHandle(&shaders_.back());
     }
     return VK_SUCCESS;
 }
@@ -508,15 +528,15 @@ VkResult Device::createSemaphore(const LunaSemaphoreCreationInfo &creationInfo, 
     return VK_SUCCESS;
 }
 
-void Device::destroyShaderModule(const LunaShaderModule &shaderModule)
+void Device::destroyShader(const LunaShader &shader)
 {
-    if (shaderModule == LUNA_NULL_HANDLE)
+    if (shader == LUNA_NULL_HANDLE)
     {
         return;
     }
-    ShaderModule &shaderModuleObject = *helpers::fromHandle<ShaderModule>(shaderModule);
-    shaderModuleObject.destroy(logicalDevice_);
-    std::erase(shaderModules_, shaderModuleObject);
+    Shader &shaderObject = *helpers::fromHandle<Shader>(shader);
+    shaderObject.destroy(logicalDevice_);
+    std::erase_if(shaders_, [&shaderObject](const Shader &shader) -> bool { return &shader == &shaderObject; });
 }
 void Device::destroySampler(const LunaSampler &sampler)
 {

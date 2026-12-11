@@ -17,7 +17,7 @@ extern "C"
 #include <luna/lunaDrawing.h>
 #include <luna/lunaImage.h>
 #include <luna/lunaInstance.h>
-#include <luna/lunaShaderCompiler.h>
+#include <luna/lunaShader.h>
 #include <luna/lunaSynchronization.h>
 #include <luna/lunaTypes.h>
 #include <stddef.h>
@@ -68,25 +68,6 @@ VkResult lunaAllocateDescriptorSets(LunaDevice device,
 void lunaWriteDescriptorSets(LunaDevice device,
                              uint32_t descriptorWriteCount,
                              const LunaWriteDescriptorSet *descriptorWrites);
-
-/**
- * @brief Create a new shader module.
- * @param device The device to use when creating the shader module
- * @param[in] creationInfo A pointer to the @c LunaShaderModuleCreationInfo structure containing information about how to create the shader module.
- * @param[out] shaderModule A pointer to the @c LunaShaderModule handle in which the resulting shader module will be returned.
- * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCreateShaderModule.html
- */
-VkResult lunaCreateShaderModule(LunaDevice device,
-                                const LunaShaderModuleCreationInfo *creationInfo,
-                                LunaShaderModule *shaderModule);
-
-/**
- * @brief Destroy a shader module.
- * @param device The device with which the shader module was created
- * @param shaderModule The shader module to destroy
- * @see https://registry.khronos.org/vulkan/specs/latest/man/html/vkDestroyShaderModule.html
- */
-void lunaDestroyShaderModule(LunaDevice device, LunaShaderModule shaderModule);
 
 /**
  * @brief Create a new graphics pipeline.

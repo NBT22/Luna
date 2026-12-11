@@ -42,7 +42,7 @@ add_library(Luna STATIC
         src/RenderPass.cpp
         src/Semaphore.cpp
         src/ShaderCompiler.cpp
-        src/ShaderModule.cpp
+        src/Shader.cpp
 
         include/internal/helpers/Handle.hpp
         include/internal/helpers/Pipeline.hpp
@@ -61,7 +61,7 @@ add_library(Luna STATIC
         include/internal/RenderPass.hpp
         include/internal/Semaphore.hpp
         include/internal/ShaderCompiler.hpp
-        include/internal/ShaderModule.hpp
+        include/internal/Shader.hpp
 
         include/bindings/c/luna/luna.h
         include/bindings/c/luna/lunaBuffer.h
@@ -70,7 +70,7 @@ add_library(Luna STATIC
         include/bindings/c/luna/lunaDrawing.h
         include/bindings/c/luna/lunaImage.h
         include/bindings/c/luna/lunaInstance.h
-        include/bindings/c/luna/lunaShaderCompiler.h
+        include/bindings/c/luna/lunaShader.h
         include/bindings/c/luna/lunaSynchronization.h
         include/bindings/c/luna/lunaTypes.h
 )
@@ -92,7 +92,7 @@ target_precompile_headers(Luna PRIVATE
         include/internal/RenderPass.hpp
         include/internal/Semaphore.hpp
         include/internal/ShaderCompiler.hpp
-        include/internal/ShaderModule.hpp
+        include/internal/Shader.hpp
 )
 target_compile_options(Luna PRIVATE $<IF:$<CONFIG:Debug>,${DEBUG_FLAGS},${RELEASE_FLAGS}>)
 target_include_directories(Luna PUBLIC ${LUNA_SOURCE_DIR}/include/bindings/c)

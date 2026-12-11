@@ -26,7 +26,7 @@ ComputePipeline::ComputePipeline(const VkDevice device, const LunaComputePipelin
         .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
         .flags = creationInfo.shaderStageCreationInfo.flags,
         .stage = creationInfo.shaderStageCreationInfo.stage,
-        .module = helpers::fromHandle<ShaderModule>(creationInfo.shaderStageCreationInfo.module)->module(),
+        .module = helpers::fromHandle<Shader>(creationInfo.shaderStageCreationInfo.shader)->module(),
         .pName = creationInfo.shaderStageCreationInfo.entryPoint == nullptr
                          ? "main"
                          : creationInfo.shaderStageCreationInfo.entryPoint,

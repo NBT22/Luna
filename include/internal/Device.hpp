@@ -38,7 +38,11 @@ class Device
         void destroy();
 
         VkResult createCommandPool(const LunaCommandPoolCreationInfo &creationInfo, LunaCommandPool *commandPool);
-        VkResult createShaderModule(const LunaShaderModuleCreationInfo &creationInfo, LunaShaderModule *shaderModule);
+        VkResult createShader(const LunaShaderSpirvCreationInfo &creationInfo, LunaShader *shader);
+        VkResult createShader(const LunaShaderGlslSource &source, LunaShader *shader);
+        VkResult createShader(const LunaShaderGlslSource &source,
+                              const LunaShaderGlslCompileInfo &compileInfo,
+                              LunaShader *shader);
         VkResult createRenderPass(const LunaRenderPassCreationInfo &creationInfo, LunaRenderPass *renderPass);
         VkResult createRenderPass(const LunaRenderPassCreationInfo2 &creationInfo, LunaRenderPass *renderPass);
         VkResult createDescriptorSetLayout(const LunaDescriptorSetLayoutCreationInfo &creationInfo,
@@ -64,7 +68,7 @@ class Device
                              LunaImage *image);
         VkResult createSemaphore(const LunaSemaphoreCreationInfo &creationInfo, LunaSemaphore *semaphore);
 
-        void destroyShaderModule(const LunaShaderModule &shaderModule);
+        void destroyShader(const LunaShader &shader);
         void destroySampler(const LunaSampler &sampler);
         // TODO: Some form of scheduling so that this doesn't destroy images which are currently in use
         void destroyImage(const LunaImage &image);
@@ -99,7 +103,7 @@ class Device
         VmaAllocator allocator_{};
         std::vector<LunaQueueFamilyProperties> queueFamilies_{};
         std::list<CommandPool> commandPools_;
-        std::list<ShaderModule> shaderModules_;
+        std::list<Shader> shaders_;
         std::list<RenderPass> renderPasses_;
         std::list<DescriptorSetLayout> descriptorSetLayouts_;
         std::list<VkDescriptorPool> descriptorPools_{};

@@ -29,7 +29,6 @@ LUNA_DEFINE_HANDLE(LunaRenderPassSubpass);
 LUNA_DEFINE_HANDLE(LunaDescriptorPool);
 LUNA_DEFINE_HANDLE(LunaDescriptorSetLayout);
 LUNA_DEFINE_HANDLE(LunaDescriptorSet);
-LUNA_DEFINE_HANDLE(LunaShaderModule);
 LUNA_DEFINE_HANDLE(LunaGraphicsPipeline);
 LUNA_DEFINE_HANDLE(LunaComputePipeline);
 LUNA_DEFINE_HANDLE(LunaBuffer);
@@ -40,6 +39,8 @@ LUNA_DEFINE_HANDLE(LunaCommandBuffer);
 LUNA_DEFINE_HANDLE(LunaSemaphore);
 LUNA_DEFINE_HANDLE(LunaFence);
 LUNA_DEFINE_HANDLE(LunaShaderCompiler);
+LUNA_DEFINE_HANDLE(LunaCompiledShader);
+LUNA_DEFINE_HANDLE(LunaShader);
 
 typedef bool (*LunaGlslIncludeCallback)(const char *requestedFile,
                                         const char *requestingFile,
@@ -294,31 +295,9 @@ typedef struct
 
 typedef struct
 {
-        size_t size;
-        const uint32_t *spirv;
-} LunaSpirvShaderModuleCreationInfo;
-
-typedef enum
-{
-    LUNA_SHADER_MODULE_CREATION_INFO_TYPE_SPIRV,
-} LunaShaderModuleCreationInfoType;
-
-typedef union
-{
-        LunaSpirvShaderModuleCreationInfo spirv;
-} LunaShaderModuleCreationInfoTypeUnion;
-
-typedef struct
-{
-        LunaShaderModuleCreationInfoType creationInfoType;
-        LunaShaderModuleCreationInfoTypeUnion creationInfoUnion;
-} LunaShaderModuleCreationInfo;
-
-typedef struct
-{
         VkPipelineShaderStageCreateFlags flags;
         VkShaderStageFlagBits stage;
-        LunaShaderModule module;
+        LunaShader shader;
         const char *entryPoint;
         const VkSpecializationInfo *specializationInfo;
 } LunaPipelineShaderStageCreationInfo;
@@ -709,11 +688,20 @@ typedef struct
         const char *fileName;
         const char *code;
         LunaShaderType type;
-        const char *preamble;
+} LunaShaderGlslSource;
 
-        LunaSpirvShaderModuleCreationInfo *shaderModuleCreationInfo;
-        const char **log;
-} LunaShaderSource;
+typedef struct
+{
+        LunaShaderCompiler compiler;
+        const char *preamble;
+        bool *successfullyCompiled;
+} LunaShaderGlslCompileInfo;
+
+typedef struct
+{
+        size_t size;
+        const uint32_t *spirv;
+} LunaShaderSpirvCreationInfo;
 
 #ifdef __cplusplus
 // NOLINTEND(*-macro-usage, *-enum-size, *-use-using, *-use-enum-class)

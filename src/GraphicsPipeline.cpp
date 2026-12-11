@@ -56,7 +56,7 @@ GraphicsPipeline::GraphicsPipeline(const VkDevice device,
                                   nullptr,
                                   shaderStage.flags,
                                   shaderStage.stage,
-                                  helpers::fromHandle<ShaderModule>(shaderStage.module)->module(),
+                                  helpers::fromHandle<Shader>(shaderStage.shader)->module(),
                                   shaderStage.entryPoint == nullptr ? "main" : shaderStage.entryPoint,
                                   shaderStage.specializationInfo);
     }
