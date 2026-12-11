@@ -1,5 +1,4 @@
 # TODO: Test version
-#  Slang requires 3.22
 #  EXCLUDE_FROM_ALL requires 3.28
 cmake_minimum_required(VERSION 3.28)
 project(Luna C CXX)
@@ -63,7 +62,6 @@ add_library(Luna STATIC
         include/internal/Semaphore.hpp
         include/internal/ShaderCompiler.hpp
         include/internal/ShaderModule.hpp
-        include/internal/SlangSession.hpp
 
         include/bindings/c/luna/luna.h
         include/bindings/c/luna/lunaBuffer.h
@@ -95,7 +93,6 @@ target_precompile_headers(Luna PRIVATE
         include/internal/Semaphore.hpp
         include/internal/ShaderCompiler.hpp
         include/internal/ShaderModule.hpp
-        include/internal/SlangSession.hpp
 )
 target_compile_options(Luna PRIVATE $<IF:$<CONFIG:Debug>,${DEBUG_FLAGS},${RELEASE_FLAGS}>)
 target_include_directories(Luna PUBLIC ${LUNA_SOURCE_DIR}/include/bindings/c)

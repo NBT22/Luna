@@ -27,7 +27,6 @@ class GraphicsPipeline
                                   const LunaGraphicsPipelineCreationInfo &creationInfo,
                                   VkRenderPass renderPass,
                                   uint32_t subpassIndex);
-        explicit GraphicsPipeline(VkDevice device, const LunaGraphicsPipelineUsingReflectionCreationInfo &creationInfo);
 
         void destroy(VkDevice device);
 

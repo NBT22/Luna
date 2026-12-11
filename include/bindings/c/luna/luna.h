@@ -106,14 +106,6 @@ VkResult lunaCreateGraphicsPipelineWithVkRenderPass(LunaDevice device,
                                                     uint32_t subpassIndex,
                                                     LunaGraphicsPipeline *pipeline);
 
-/**
- * @brief Create a new graphics pipeline.
- * @param[in] creationInfo A pointer to the @c LunaGraphicsPipelineCreationInfo structure containing information about how to create the graphics pipeline.
- * @param[out] pipeline A pointer to the @c LunaGraphicsPipeline handle in which the resulting graphics pipeline will be returned.
- */
-VkResult lunaCreateGraphicsPipelineUsingReflection(const LunaGraphicsPipelineUsingReflectionCreationInfo *creationInfo,
-                                                   LunaGraphicsPipeline *pipeline);
-
 void lunaDestroyGraphicsPipeline(LunaDevice device, LunaGraphicsPipeline pipeline);
 
 

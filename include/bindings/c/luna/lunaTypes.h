@@ -37,7 +37,6 @@ LUNA_DEFINE_HANDLE(LunaSampler);
 LUNA_DEFINE_HANDLE(LunaImage);
 LUNA_DEFINE_HANDLE(LunaCommandPool);
 LUNA_DEFINE_HANDLE(LunaCommandBuffer);
-LUNA_DEFINE_HANDLE(LunaSlangSession);
 LUNA_DEFINE_HANDLE(LunaSemaphore);
 LUNA_DEFINE_HANDLE(LunaFence);
 LUNA_DEFINE_HANDLE(LunaShaderCompiler);
@@ -299,70 +298,14 @@ typedef struct
         const uint32_t *spirv;
 } LunaSpirvShaderModuleCreationInfo;
 
-typedef struct
-{
-        const char *name;
-        const char *value;
-} LunaSlangPreprocessorMacroDescription;
-
-typedef enum
-{
-    LUNA_SLANG_COMPILER_OPTION_VALUE_TYPE_INT,
-    LUNA_SLANG_COMPILER_OPTION_VALUE_TYPE_STRING,
-} LunaSlangCompilerOptionValueType;
-
-typedef struct
-{
-        LunaSlangCompilerOptionValueType type;
-        int32_t intValue0;
-        int32_t intValue1;
-        const char *stringValue0;
-        const char *stringValue1;
-} LunaSlangCompilerOptionValue;
-
-typedef struct
-{
-        int name;
-        LunaSlangCompilerOptionValue value;
-} LunaSlangCompilerOption;
-
-typedef struct
-{
-        const char *spirvProfile;
-        LunaSlangCompilerOption *targetCompilerOptions;
-        uint32_t targetCompilerOptionCount;
-        const char *const *searchPaths;
-        uint32_t searchPathCount;
-        LunaSlangPreprocessorMacroDescription *preprocessorMacros;
-        uint32_t preprocessorMacroCount;
-        LunaSlangCompilerOption *compilerOptions;
-        uint32_t compilerOptionCount;
-        bool useColumnMajorMatrices;
-        bool enableEffectAnnotations;
-        bool allowGlslSyntax;
-        bool skipSpirvValidation;
-} LunaSlangSessionCreationInfo;
-
-typedef struct
-{
-        const char *moduleName;
-        const char *modulePath;
-        const char *sourceString;
-        const char *entryPoint;
-        LunaSlangSessionCreationInfo *sessionCreationInfo;
-        LunaSlangSession *session;
-} LunaSlangShaderModuleCreationInfo;
-
 typedef enum
 {
     LUNA_SHADER_MODULE_CREATION_INFO_TYPE_SPIRV,
-    LUNA_SHADER_MODULE_CREATION_INFO_TYPE_SLANG,
 } LunaShaderModuleCreationInfoType;
 
 typedef union
 {
         LunaSpirvShaderModuleCreationInfo spirv;
-        LunaSlangShaderModuleCreationInfo slang;
 } LunaShaderModuleCreationInfoTypeUnion;
 
 typedef struct
@@ -414,28 +357,6 @@ typedef struct
         const VkPipelineDynamicStateCreateInfo *dynamicState;
         LunaPipelineLayoutCreationInfo layoutCreationInfo;
 } LunaGraphicsPipelineCreationInfo;
-
-typedef struct
-{
-        uint32_t shaderModuleCreationInfoCount;
-        const LunaShaderModuleCreationInfo *shaderModuleCreationInfos;
-        uint32_t shaderModuleCount;
-        LunaShaderModule *shaderModules;
-        const char *const *entryPoints;
-
-        VkPipelineCreateFlags flags;
-        // TODO (0.3.0): There needs to be a way to null these pointers
-        const VkPipelineInputAssemblyStateCreateInfo *inputAssemblyState;
-        const VkPipelineTessellationStateCreateInfo *tessellationState;
-        const VkPipelineViewportStateCreateInfo *viewportState;
-        const VkPipelineRasterizationStateCreateInfo *rasterizationState;
-        const VkPipelineMultisampleStateCreateInfo *multisampleState;
-        const VkPipelineDepthStencilStateCreateInfo *depthStencilState;
-        const VkPipelineColorBlendStateCreateInfo *colorBlendState;
-        const VkPipelineDynamicStateCreateInfo *dynamicState;
-        LunaPipelineLayoutCreationInfo layoutCreationInfo;
-        LunaRenderPassSubpass subpass;
-} LunaGraphicsPipelineUsingReflectionCreationInfo; // TODO (0.3.0): Name this better
 
 typedef struct
 {

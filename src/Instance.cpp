@@ -19,10 +19,6 @@
 #include "Image.hpp"
 #include "Luna.hpp"
 
-#ifdef LUNA_SLANG_SHADERS
-#include "SlangSession.hpp"
-#endif
-
 namespace
 {
 bool volkInitialized{};
@@ -250,11 +246,6 @@ VkFormat depthImageFormat{};
 uint32_t apiVersion{};
 VkInstance instance{};
 std::list<Device> devices{};
-
-#ifdef LUNA_SLANG_SHADERS
-slang::IGlobalSession *globalSlangSession{};
-std::list<SlangSession> slangSessions{};
-#endif
 } // namespace luna
 
 VkResult lunaInitializeVolk()
